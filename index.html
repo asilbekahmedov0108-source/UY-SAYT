@@ -1,0 +1,1431 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UyQur — Построй дом мечты</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: { black: '#0f0f0f', red: '#D01B1B', cream: '#F7F4EB', accent: '#F4EBD0' }
+                    },
+                    fontFamily: {
+                        sans: ['DM Sans', 'sans-serif'],
+                        display: ['Oswald', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        html { scroll-behavior: smooth; }
+        body { font-family: 'DM Sans', sans-serif; }
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #F7F4EB; }
+        ::-webkit-scrollbar-thumb { background: #D01B1B; border-radius: 4px; }
+        .phase-line::before {
+            content: '';
+            position: absolute;
+            left: 24px;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: linear-gradient(to bottom, #D01B1B, rgba(208,27,27,0.1));
+        }
+        .color-swatch { transition: all 0.3s; cursor: pointer; }
+        .color-swatch:hover { transform: scale(1.15); box-shadow: 0 8px 25px rgba(0,0,0,0.2); }
+        .color-swatch.selected { ring: 3px; transform: scale(1.15); }
+        .master-card { transition: all 0.3s; }
+        .master-card:hover { transform: translateY(-4px); }
+        .tab-btn.active { background: #D01B1B; color: white; }
+        .material-card { transition: all 0.3s; }
+        .material-card:hover { transform: translateY(-6px); box-shadow: 0 12px 30px rgba(0,0,0,0.15); }
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-in { animation: fadeInUp 0.6s ease-out forwards; }
+        .check-item input:checked + span { text-decoration: line-through; color: #9CA3AF; }
+        .combo-good { border: 3px solid #22c55e; }
+        .combo-bad { border: 3px solid #ef4444; }
+        .toast {
+            position: fixed; bottom: 30px; right: 30px; z-index: 9999;
+            background: #0f0f0f; color: white; padding: 16px 24px;
+            border-radius: 12px; font-size: 14px; transform: translateY(100px);
+            opacity: 0; transition: all 0.4s ease;
+        }
+        .toast.show { transform: translateY(0); opacity: 1; }
+    </style>
+</head>
+<body class="bg-brand-cream text-brand-black">
+
+<!-- Toast -->
+<div id="toast" class="toast"></div>
+
+<!-- NAVIGATION -->
+<nav class="fixed top-4 left-0 right-0 z-50 px-4">
+    <div class="max-w-6xl mx-auto bg-brand-black rounded-2xl px-6 py-4 shadow-2xl flex items-center justify-between">
+        <a href="#" class="flex items-center gap-2">
+            <div class="w-8 h-8 bg-brand-red rounded-lg flex items-center justify-center">
+                <i data-lucide="home" class="w-4 h-4 text-white"></i>
+            </div>
+            <span class="font-display text-white text-xl font-bold tracking-tight uppercase">UyQur</span>
+        </a>
+        <div class="hidden md:flex items-center gap-6">
+            <a href="#start" class="text-white/70 hover:text-white text-sm font-medium transition-colors">С чего начать</a>
+            <a href="#phases" class="text-white/70 hover:text-white text-sm font-medium transition-colors">Фазы</a>
+            <a href="#materials" class="text-white/70 hover:text-white text-sm font-medium transition-colors">Материалы</a>
+            <a href="#colors" class="text-white/70 hover:text-white text-sm font-medium transition-colors">Цвета</a>
+            <a href="#floors" class="text-white/70 hover:text-white text-sm font-medium transition-colors">Этажи</a>
+            <a href="#location" class="text-white/70 hover:text-white text-sm font-medium transition-colors">Локация</a>
+            <a href="#masters" class="text-white/70 hover:text-white text-sm font-medium transition-colors">Мастера</a>
+        </div>
+        <button id="mobileMenuBtn" class="md:hidden text-white">
+            <i data-lucide="menu" class="w-6 h-6"></i>
+        </button>
+    </div>
+    <!-- Mobile Menu -->
+    <div id="mobileMenu" class="hidden max-w-6xl mx-auto mt-2 bg-brand-black rounded-2xl px-6 py-4 shadow-2xl">
+        <a href="#start" class="block py-2 text-white/70 hover:text-white text-sm">С чего начать</a>
+        <a href="#phases" class="block py-2 text-white/70 hover:text-white text-sm">Фазы</a>
+        <a href="#materials" class="block py-2 text-white/70 hover:text-white text-sm">Материалы</a>
+        <a href="#colors" class="block py-2 text-white/70 hover:text-white text-sm">Цвета</a>
+        <a href="#floors" class="block py-2 text-white/70 hover:text-white text-sm">Этажи</a>
+        <a href="#location" class="block py-2 text-white/70 hover:text-white text-sm">Локация</a>
+        <a href="#masters" class="block py-2 text-white/70 hover:text-white text-sm">Мастера</a>
+    </div>
+</nav>
+
+<!-- HERO -->
+<section class="relative min-h-screen flex items-center justify-center overflow-hidden">
+    <img src="https://picsum.photos/seed/uzbekistan-home/1920/1080.jpg" class="absolute inset-0 w-full h-full object-cover" alt="Дом мечты">
+    <div class="absolute inset-0 bg-gradient-to-b from-black/60 via-black/40 to-black/80"></div>
+    <div class="relative z-10 text-center px-4 max-w-5xl mx-auto">
+        <div class="inline-flex items-center gap-2 bg-white/10 backdrop-blur-sm rounded-full px-4 py-2 mb-8">
+            <span class="w-2 h-2 bg-brand-red rounded-full animate-pulse"></span>
+            <span class="text-white/80 text-xs font-semibold tracking-widest uppercase">Узбекистан • Хорезм • Янгиарык</span>
+        </div>
+        <h1 class="font-display text-5xl sm:text-7xl lg:text-9xl font-bold text-white leading-[0.85] tracking-tighter uppercase mb-6">
+            Построй<br>дом<br><span class="text-brand-red">мечты</span>
+        </h1>
+        <p class="text-white/70 text-lg sm:text-xl max-w-2xl mx-auto mb-10 leading-relaxed">
+            От голых стен до уюта — полный гайд по строительству и отделке. Материалы, цвета, мастера — всё в одном месте.
+        </p>
+        <div class="flex flex-col sm:flex-row gap-4 justify-center">
+            <a href="#start" class="bg-brand-red hover:bg-red-700 text-white px-8 py-4 rounded-xl text-sm font-semibold tracking-wider uppercase transition-colors shadow-lg shadow-red-900/20">
+                С чего начать
+            </a>
+            <a href="#masters" class="bg-white/10 hover:bg-white/20 backdrop-blur-sm text-white px-8 py-4 rounded-xl text-sm font-semibold tracking-wider uppercase transition-colors border border-white/10">
+                Найти мастера
+            </a>
+        </div>
+    </div>
+    <div class="absolute bottom-8 left-1/2 -translate-x-1/2 animate-bounce">
+        <i data-lucide="chevron-down" class="w-6 h-6 text-white/50"></i>
+    </div>
+</section>
+
+<!-- С ЧЕГО НАЧАТЬ -->
+<section id="start" class="py-24 px-4 sm:px-8">
+    <div class="max-w-6xl mx-auto">
+        <div class="text-center mb-16">
+            <span class="text-brand-red text-xs font-semibold tracking-widest uppercase">Шаг 1</span>
+            <h2 class="font-display text-4xl sm:text-5xl font-bold tracking-tight uppercase mt-3">С чего начать?</h2>
+            <p class="text-black/60 mt-4 max-w-xl mx-auto">Выберите вашу ситуацию — и мы покажем точный план действий</p>
+        </div>
+        <div class="grid md:grid-cols-2 gap-6">
+            <!-- Card 1 -->
+            <div class="group cursor-pointer bg-white rounded-3xl p-8 border border-black/5 hover:border-brand-red/30 transition-all hover:shadow-xl" onclick="showPlan('fromzero')">
+                <div class="w-16 h-16 bg-brand-red/10 rounded-2xl flex items-center justify-center mb-6 group-hover:bg-brand-red transition-colors">
+                    <i data-lucide="hammer" class="w-7 h-7 text-brand-red group-hover:text-white transition-colors"></i>
+                </div>
+                <h3 class="font-display text-2xl font-semibold uppercase tracking-tight mb-3">Строю с нуля</h3>
+                <p class="text-black/60 leading-relaxed mb-4">У вас есть участок, но ещё ничего нет. Полный цикл — от фундамента до ключа.</p>
+                <div class="flex items-center gap-2 text-brand-red text-sm font-semibold">
+                    <span>Показать план</span>
+                    <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                </div>
+            </div>
+            <!-- Card 2 -->
+            <div class="group cursor-pointer bg-white rounded-3xl p-8 border border-black/5 hover:border-brand-red/30 transition-all hover:shadow-xl" onclick="showPlan('fromwalls')">
+                <div class="w-16 h-16 bg-brand-red/10 rounded-2xl flex items-center justify-center mb-6 group-hover:bg-brand-red transition-colors">
+                    <i data-lucide="paint-bucket" class="w-7 h-7 text-brand-red group-hover:text-white transition-colors"></i>
+                </div>
+                <h3 class="font-display text-2xl font-semibold uppercase tracking-tight mb-3">Голые стены</h3>
+                <p class="text-black/60 leading-relaxed mb-4">Дом построен, но внутри пусто. Отделка, проводка, сантехника — всё нужно.</p>
+                <div class="flex items-center gap-2 text-brand-red text-sm font-semibold">
+                    <span>Показать план</span>
+                    <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                </div>
+            </div>
+        </div>
+
+        <!-- Plan Display -->
+        <div id="plan-fromzero" class="hidden mt-12 bg-white rounded-3xl p-8 border border-black/5">
+            <h3 class="font-display text-2xl font-bold uppercase tracking-tight mb-6 flex items-center gap-3">
+                <span class="w-10 h-10 bg-brand-red rounded-xl flex items-center justify-center text-white text-sm font-bold">0→1</span>
+                План: Строительство с нуля
+            </h3>
+            <div class="grid md:grid-cols-2 gap-4">
+                <div class="flex items-start gap-3 p-4 bg-brand-cream rounded-xl">
+                    <span class="w-8 h-8 bg-brand-red text-white rounded-lg flex items-center justify-center text-xs font-bold shrink-0">1</span>
+                    <div><p class="font-semibold text-sm">Геология и топосъёмка</p><p class="text-black/50 text-xs mt-1">Изучить грунт, уровень вод, рельеф</p></div>
+                </div>
+                <div class="flex items-start gap-3 p-4 bg-brand-cream rounded-xl">
+                    <span class="w-8 h-8 bg-brand-red text-white rounded-lg flex items-center justify-center text-xs font-bold shrink-0">2</span>
+                    <div><p class="font-semibold text-sm">Проект и разрешения</p><p class="text-black/50 text-xs mt-1">Архитектурный план, документы в хокимият</p></div>
+                </div>
+                <div class="flex items-start gap-3 p-4 bg-brand-cream rounded-xl">
+                    <span class="w-8 h-8 bg-brand-red text-white rounded-lg flex items-center justify-center text-xs font-bold shrink-0">3</span>
+                    <div><p class="font-semibold text-sm">Фундамент</p><p class="text-black/50 text-xs mt-1">Ленточный, плитный или свайный — зависит от грунта</p></div>
+                </div>
+                <div class="flex items-start gap-3 p-4 bg-brand-cream rounded-xl">
+                    <span class="w-8 h-8 bg-brand-red text-white rounded-lg flex items-center justify-center text-xs font-bold shrink-0">4</span>
+                    <div><p class="font-semibold text-sm">Стены и перекрытия</p><p class="text-black/50 text-xs mt-1">Газоблок, кирпич, каркас — выбор материала</p></div>
+                </div>
+                <div class="flex items-start gap-3 p-4 bg-brand-cream rounded-xl">
+                    <span class="w-8 h-8 bg-brand-red text-white rounded-lg flex items-center justify-center text-xs font-bold shrink-0">5</span>
+                    <div><p class="font-semibold text-sm">Крыша и кровля</p><p class="text-black/50 text-xs mt-1">Стропильная система, гидроизоляция, покрытие</p></div>
+                </div>
+                <div class="flex items-start gap-3 p-4 bg-brand-cream rounded-xl">
+                    <span class="w-8 h-8 bg-brand-red text-white rounded-lg flex items-center justify-center text-xs font-bold shrink-0">6</span>
+                    <div><p class="font-semibold text-sm">Инженерные сети</p><p class="text-black/50 text-xs mt-1">Электрика, сантехника, отопление, вентиляция</p></div>
+                </div>
+                <div class="flex items-start gap-3 p-4 bg-brand-cream rounded-xl">
+                    <span class="w-8 h-8 bg-brand-red text-white rounded-lg flex items-center justify-center text-xs font-bold shrink-0">7</span>
+                    <div><p class="font-semibold text-sm">Утепление и отделка</p><p class="text-black/50 text-xs mt-1">Наружная, внутренняя, стяжка, штукатурка</p></div>
+                </div>
+                <div class="flex items-start gap-3 p-4 bg-brand-cream rounded-xl">
+                    <span class="w-8 h-8 bg-brand-red text-white rounded-lg flex items-center justify-center text-xs font-bold shrink-0">8</span>
+                    <div><p class="font-semibold text-sm">Мебель и декор</p><p class="text-black/50 text-xs mt-1">Финальная стадия — уют и атмосфера</p></div>
+                </div>
+            </div>
+        </div>
+
+        <div id="plan-fromwalls" class="hidden mt-12 bg-white rounded-3xl p-8 border border-black/5">
+            <h3 class="font-display text-2xl font-bold uppercase tracking-tight mb-6 flex items-center gap-3">
+                <span class="w-10 h-10 bg-brand-red rounded-xl flex items-center justify-center text-white text-sm font-bold">🧱</span>
+                План: Голые стены → Уютный дом
+            </h3>
+            <div class="grid md:grid-cols-2 gap-4">
+                <div class="flex items-start gap-3 p-4 bg-brand-cream rounded-xl">
+                    <span class="w-8 h-8 bg-brand-red text-white rounded-lg flex items-center justify-center text-xs font-bold shrink-0">1</span>
+                    <div><p class="font-semibold text-sm">Планировка</p><p class="text-black/50 text-xs mt-1">Где комнаты, перегородки, двери, окна</p></div>
+                </div>
+                <div class="flex items-start gap-3 p-4 bg-brand-cream rounded-xl">
+                    <span class="w-8 h-8 bg-brand-red text-white rounded-lg flex items-center justify-center text-xs font-bold shrink-0">2</span>
+                    <div><p class="font-semibold text-sm">Электрика</p><p class="text-black/50 text-xs mt-1">Розетки, выключатели, щиток, кабели</p></div>
+                </div>
+                <div class="flex items-start gap-3 p-4 bg-brand-cream rounded-xl">
+                    <span class="w-8 h-8 bg-brand-red text-white rounded-lg flex items-center justify-center text-xs font-bold shrink-0">3</span>
+                    <div><p class="font-semibold text-sm">Сантехника</p><p class="text-black/50 text-xs mt-1">Трубы, стояки, ванная, туалет, кухня</p></div>
+                </div>
+                <div class="flex items-start gap-3 p-4 bg-brand-cream rounded-xl">
+                    <span class="w-8 h-8 bg-brand-red text-white rounded-lg flex items-center justify-center text-xs font-bold shrink-0">4</span>
+                    <div><p class="font-semibold text-sm">Отопление</p><p class="text-black/50 text-xs mt-1">Котёл, радиаторы, тёплый пол</p></div>
+                </div>
+                <div class="flex items-start gap-3 p-4 bg-brand-cream rounded-xl">
+                    <span class="w-8 h-8 bg-brand-red text-white rounded-lg flex items-center justify-center text-xs font-bold shrink-0">5</span>
+                    <div><p class="font-semibold text-sm">Штукатурка и стяжка</p><p class="text-black/50 text-xs mt-1">Выравнивание стен, заливка пола</p></div>
+                </div>
+                <div class="flex items-start gap-3 p-4 bg-brand-cream rounded-xl">
+                    <span class="w-8 h-8 bg-brand-red text-white rounded-lg flex items-center justify-center text-xs font-bold shrink-0">6</span>
+                    <div><p class="font-semibold text-sm">Финишная отделка</p><p class="text-black/50 text-xs mt-1">Краска, обои, плитка, ламинат</p></div>
+                </div>
+                <div class="flex items-start gap-3 p-4 bg-brand-cream rounded-xl">
+                    <span class="w-8 h-8 bg-brand-red text-white rounded-lg flex items-center justify-center text-xs font-bold shrink-0">7</span>
+                    <div><p class="font-semibold text-sm">Кухня и мебель</p><p class="text-black/50 text-xs mt-1">Кухонный гарнитур, встроенная мебель</p></div>
+                </div>
+                <div class="flex items-start gap-3 p-4 bg-brand-cream rounded-xl">
+                    <span class="w-8 h-8 bg-brand-red text-white rounded-lg flex items-center justify-center text-xs font-bold shrink-0">8</span>
+                    <div><p class="font-semibold text-sm">Декор и атмосфера</p><p class="text-black/50 text-xs mt-1">Освещение, текстиль, растения, картины</p></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ФАЗЫ СТРОИТЕЛЬСТВА -->
+<section id="phases" class="py-24 px-4 sm:px-8 bg-white">
+    <div class="max-w-6xl mx-auto">
+        <div class="text-center mb-16">
+            <span class="text-brand-red text-xs font-semibold tracking-widest uppercase">Таймлайн</span>
+            <h2 class="font-display text-4xl sm:text-5xl font-bold tracking-tight uppercase mt-3">Фазы строительства</h2>
+            <p class="text-black/60 mt-4 max-w-xl mx-auto">Отмечайте выполненные этапы — следите за прогрессом</p>
+        </div>
+
+        <div class="relative phase-line pl-16 space-y-6 max-w-3xl mx-auto">
+            <!-- Phase 1 -->
+            <div class="relative">
+                <div class="absolute -left-16 w-12 h-12 bg-brand-red rounded-full flex items-center justify-center text-white font-bold text-sm shadow-lg shadow-red-900/20">01</div>
+                <div class="bg-brand-cream rounded-2xl p-6 border border-black/5">
+                    <div class="flex items-start justify-between mb-3">
+                        <div>
+                            <h4 class="font-display text-lg font-bold uppercase tracking-tight">Подготовка и проект</h4>
+                            <span class="text-xs text-black/40">2-4 недели</span>
+                        </div>
+                        <label class="check-item flex items-center gap-2 cursor-pointer">
+                            <input type="checkbox" class="w-5 h-5 rounded accent-brand-red" onchange="updateProgress()">
+                            <span class="text-xs text-black/40">Готово</span>
+                        </label>
+                    </div>
+                    <p class="text-black/60 text-sm leading-relaxed">Топосъёмка, геология, архитектурный проект, разрешение на строительство, разметка участка.</p>
+                </div>
+            </div>
+            <!-- Phase 2 -->
+            <div class="relative">
+                <div class="absolute -left-16 w-12 h-12 bg-brand-red rounded-full flex items-center justify-center text-white font-bold text-sm shadow-lg shadow-red-900/20">02</div>
+                <div class="bg-brand-cream rounded-2xl p-6 border border-black/5">
+                    <div class="flex items-start justify-between mb-3">
+                        <div>
+                            <h4 class="font-display text-lg font-bold uppercase tracking-tight">Фундамент</h4>
+                            <span class="text-xs text-black/40">3-6 недель</span>
+                        </div>
+                        <label class="check-item flex items-center gap-2 cursor-pointer">
+                            <input type="checkbox" class="w-5 h-5 rounded accent-brand-red" onchange="updateProgress()">
+                            <span class="text-xs text-black/40">Готово</span>
+                        </label>
+                    </div>
+                    <p class="text-black/60 text-sm leading-relaxed">Земляные работы, подушка, армирование, заливка, гидроизоляция, отмостка. В Хорезме — высокий уровень грунтовых вод, нужен плитный или свайный фундамент!</p>
+                </div>
+            </div>
+            <!-- Phase 3 -->
+            <div class="relative">
+                <div class="absolute -left-16 w-12 h-12 bg-brand-red rounded-full flex items-center justify-center text-white font-bold text-sm shadow-lg shadow-red-900/20">03</div>
+                <div class="bg-brand-cream rounded-2xl p-6 border border-black/5">
+                    <div class="flex items-start justify-between mb-3">
+                        <div>
+                            <h4 class="font-display text-lg font-bold uppercase tracking-tight">Стены</h4>
+                            <span class="text-xs text-black/40">4-8 недель</span>
+                        </div>
+                        <label class="check-item flex items-center gap-2 cursor-pointer">
+                            <input type="checkbox" class="w-5 h-5 rounded accent-brand-red" onchange="updateProgress()">
+                            <span class="text-xs text-black/40">Готово</span>
+                        </label>
+                    </div>
+                    <p class="text-black/60 text-sm leading-relaxed">Кладка стен, перемычки над окнами/дверями, армопояс. Для Хорезма рекомендуем газоблок 600мм + утеплитель.</p>
+                </div>
+            </div>
+            <!-- Phase 4 -->
+            <div class="relative">
+                <div class="absolute -left-16 w-12 h-12 bg-brand-red rounded-full flex items-center justify-center text-white font-bold text-sm shadow-lg shadow-red-900/20">04</div>
+                <div class="bg-brand-cream rounded-2xl p-6 border border-black/5">
+                    <div class="flex items-start justify-between mb-3">
+                        <div>
+                            <h4 class="font-display text-lg font-bold uppercase tracking-tight">Крыша и кровля</h4>
+                            <span class="text-xs text-black/40">3-5 недель</span>
+                        </div>
+                        <label class="check-item flex items-center gap-2 cursor-pointer">
+                            <input type="checkbox" class="w-5 h-5 rounded accent-brand-red" onchange="updateProgress()">
+                            <span class="text-xs text-black/40">Готово</span>
+                        </label>
+                    </div>
+                    <p class="text-black/60 text-sm leading-relaxed">Стропильная система, гидро-пароизоляция, утепление, кровельное покрытие (металлочерепица / мягкая кровля), водосток.</p>
+                </div>
+            </div>
+            <!-- Phase 5 -->
+            <div class="relative">
+                <div class="absolute -left-16 w-12 h-12 bg-brand-red rounded-full flex items-center justify-center text-white font-bold text-sm shadow-lg shadow-red-900/20">05</div>
+                <div class="bg-brand-cream rounded-2xl p-6 border border-black/5">
+                    <div class="flex items-start justify-between mb-3">
+                        <div>
+                            <h4 class="font-display text-lg font-bold uppercase tracking-tight">Окна и двери</h4>
+                            <span class="text-xs text-black/40">1-2 недели</span>
+                        </div>
+                        <label class="check-item flex items-center gap-2 cursor-pointer">
+                            <input type="checkbox" class="w-5 h-5 rounded accent-brand-red" onchange="updateProgress()">
+                            <span class="text-xs text-black/40">Готово</span>
+                        </label>
+                    </div>
+                    <p class="text-black/60 text-sm leading-relaxed">ПВХ или алюминиевые окна, входная дверь, межкомнатные двери. Не экономьте на окнах — от них зависит тепло!</p>
+                </div>
+            </div>
+            <!-- Phase 6 -->
+            <div class="relative">
+                <div class="absolute -left-16 w-12 h-12 bg-brand-red rounded-full flex items-center justify-center text-white font-bold text-sm shadow-lg shadow-red-900/20">06</div>
+                <div class="bg-brand-cream rounded-2xl p-6 border border-black/5">
+                    <div class="flex items-start justify-between mb-3">
+                        <div>
+                            <h4 class="font-display text-lg font-bold uppercase tracking-tight">Инженерные сети</h4>
+                            <span class="text-xs text-black/40">3-6 недель</span>
+                        </div>
+                        <label class="check-item flex items-center gap-2 cursor-pointer">
+                            <input type="checkbox" class="w-5 h-5 rounded accent-brand-red" onchange="updateProgress()">
+                            <span class="text-xs text-black/40">Готово</span>
+                        </label>
+                    </div>
+                    <p class="text-black/60 text-sm leading-relaxed">Электрика (кабели, щиток, розетки), водопровод, канализация, отопление (котёл + радиаторы), вентиляция, кондиционирование.</p>
+                </div>
+            </div>
+            <!-- Phase 7 -->
+            <div class="relative">
+                <div class="absolute -left-16 w-12 h-12 bg-brand-red rounded-full flex items-center justify-center text-white font-bold text-sm shadow-lg shadow-red-900/20">07</div>
+                <div class="bg-brand-cream rounded-2xl p-6 border border-black/5">
+                    <div class="flex items-start justify-between mb-3">
+                        <div>
+                            <h4 class="font-display text-lg font-bold uppercase tracking-tight">Черновая отделка</h4>
+                            <span class="text-xs text-black/40">4-6 недель</span>
+                        </div>
+                        <label class="check-item flex items-center gap-2 cursor-pointer">
+                            <input type="checkbox" class="w-5 h-5 rounded accent-brand-red" onchange="updateProgress()">
+                            <span class="text-xs text-black/40">Готово</span>
+                        </label>
+                    </div>
+                    <p class="text-black/60 text-sm leading-relaxed">Штукатурка стен, стяжка пола, гипсокартон (если нужно), выравнивание, грунтовка. Черновая = основа чистовой!</p>
+                </div>
+            </div>
+            <!-- Phase 8 -->
+            <div class="relative">
+                <div class="absolute -left-16 w-12 h-12 bg-brand-red rounded-full flex items-center justify-center text-white font-bold text-sm shadow-lg shadow-red-900/20">08</div>
+                <div class="bg-brand-cream rounded-2xl p-6 border border-black/5">
+                    <div class="flex items-start justify-between mb-3">
+                        <div>
+                            <h4 class="font-display text-lg font-bold uppercase tracking-tight">Чистовая отделка</h4>
+                            <span class="text-xs text-black/40">6-10 недель</span>
+                        </div>
+                        <label class="check-item flex items-center gap-2 cursor-pointer">
+                            <input type="checkbox" class="w-5 h-5 rounded accent-brand-red" onchange="updateProgress()">
+                            <span class="text-xs text-black/40">Готово</span>
+                        </label>
+                    </div>
+                    <p class="text-black/60 text-sm leading-relaxed">Плитка в ванной/кухне, покраска/обои, ламинат/паркет, плинтусы, потолки (натяжные или гипсокартон).</p>
+                </div>
+            </div>
+            <!-- Phase 9 -->
+            <div class="relative">
+                <div class="absolute -left-16 w-12 h-12 bg-brand-red rounded-full flex items-center justify-center text-white font-bold text-sm shadow-lg shadow-red-900/20">09</div>
+                <div class="bg-brand-cream rounded-2xl p-6 border border-black/5">
+                    <div class="flex items-start justify-between mb-3">
+                        <div>
+                            <h4 class="font-display text-lg font-bold uppercase tracking-tight">Сантехника и приборы</h4>
+                            <span class="text-xs text-black/40">1-2 недели</span>
+                        </div>
+                        <label class="check-item flex items-center gap-2 cursor-pointer">
+                            <input type="checkbox" class="w-5 h-5 rounded accent-brand-red" onchange="updateProgress()">
+                            <span class="text-xs text-black/40">Готово</span>
+                        </label>
+                    </div>
+                    <p class="text-black/60 text-sm leading-relaxed">Унитаз, ванна/душ, раковины, смесители, вытяжки, розетки/выключатели, светильники.</p>
+                </div>
+            </div>
+            <!-- Phase 10 -->
+            <div class="relative">
+                <div class="absolute -left-16 w-12 h-12 bg-brand-red rounded-full flex items-center justify-center text-white font-bold text-sm shadow-lg shadow-red-900/20">10</div>
+                <div class="bg-brand-cream rounded-2xl p-6 border border-black/5">
+                    <div class="flex items-start justify-between mb-3">
+                        <div>
+                            <h4 class="font-display text-lg font-bold uppercase tracking-tight">Мебель и декор</h4>
+                            <span class="text-xs text-black/40">2-4 недели</span>
+                        </div>
+                        <label class="check-item flex items-center gap-2 cursor-pointer">
+                            <input type="checkbox" class="w-5 h-5 rounded accent-brand-red" onchange="updateProgress()">
+                            <span class="text-xs text-black/40">Готово</span>
+                        </label>
+                    </div>
+                    <p class="text-black/60 text-sm leading-relaxed">Кухонный гарнитур, шкафы, кровати, диваны, шторы, ковры, растения, картины. Дом оживает! 🏡</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Progress Bar -->
+        <div class="max-w-3xl mx-auto mt-12">
+            <div class="flex items-center justify-between mb-2">
+                <span class="text-sm font-semibold">Прогресс строительства</span>
+                <span id="progressPercent" class="text-sm font-bold text-brand-red">0%</span>
+            </div>
+            <div class="w-full h-3 bg-black/5 rounded-full overflow-hidden">
+                <div id="progressBar" class="h-full bg-brand-red rounded-full transition-all duration-500" style="width: 0%"></div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- МАТЕРИАЛЫ -->
+<section id="materials" class="py-24 px-4 sm:px-8 bg-brand-cream">
+    <div class="max-w-6xl mx-auto">
+        <div class="text-center mb-16">
+            <span class="text-brand-red text-xs font-semibold tracking-widest uppercase">Сравнение</span>
+            <h2 class="font-display text-4xl sm:text-5xl font-bold tracking-tight uppercase mt-3">Материалы</h2>
+            <p class="text-black/60 mt-4 max-w-xl mx-auto">Что выбрать для каждого этапа? Сравниваем материалы для условий Узбекистана</p>
+        </div>
+
+        <!-- Material Tabs -->
+        <div class="flex flex-wrap justify-center gap-2 mb-10">
+            <button class="tab-btn active px-5 py-2.5 rounded-full text-xs font-semibold tracking-wider uppercase transition-all border border-black/10" onclick="showMaterials('walls')">Стены</button>
+            <button class="tab-btn px-5 py-2.5 rounded-full text-xs font-semibold tracking-wider uppercase transition-all border border-black/10 bg-white" onclick="showMaterials('foundation')">Фундамент</button>
+            <button class="tab-btn px-5 py-2.5 rounded-full text-xs font-semibold tracking-wider uppercase transition-all border border-black/10 bg-white" onclick="showMaterials('roof')">Крыша</button>
+            <button class="tab-btn px-5 py-2.5 rounded-full text-xs font-semibold tracking-wider uppercase transition-all border border-black/10 bg-white" onclick="showMaterials('insulation')">Утеплитель</button>
+            <button class="tab-btn px-5 py-2.5 rounded-full text-xs font-semibold tracking-wider uppercase transition-all border border-black/10 bg-white" onclick="showMaterials('floor')">Пол</button>
+        </div>
+
+        <!-- Materials Content -->
+        <div id="mat-walls" class="grid md:grid-cols-3 gap-6">
+            <div class="material-card bg-white rounded-2xl overflow-hidden border border-black/5">
+                <div class="aspect-[4/3] overflow-hidden">
+                    <img src="https://picsum.photos/seed/gazoblock/600/450.jpg" class="w-full h-full object-cover hover:scale-105 transition-transform duration-500">
+                </div>
+                <div class="p-6">
+                    <div class="flex items-center justify-between mb-2">
+                        <h4 class="font-display text-lg font-bold uppercase">Газоблок</h4>
+                        <span class="bg-green-100 text-green-700 text-[10px] font-bold px-2 py-1 rounded-full uppercase">Рекомендуем</span>
+                    </div>
+                    <p class="text-black/60 text-sm mb-4">Лёгкий, тёплый, дешёвый. Идеален для Хорезма — не давит на фундамент.</p>
+                    <div class="space-y-2 text-xs">
+                        <div class="flex justify-between"><span class="text-black/50">Теплоизоляция</span><div class="flex gap-0.5">⭐⭐⭐⭐⭐</div></div>
+                        <div class="flex justify-between"><span class="text-black/50">Цена</span><div class="flex gap-0.5">⭐⭐⭐⭐</div></div>
+                        <div class="flex justify-between"><span class="text-black/50">Прочность</span><div class="flex gap-0.5">⭐⭐⭐</div></div>
+                        <div class="flex justify-between"><span class="text-black/50">Скорость кладки</span><div class="flex gap-0.5">⭐⭐⭐⭐⭐</div></div>
+                    </div>
+                </div>
+            </div>
+            <div class="material-card bg-white rounded-2xl overflow-hidden border border-black/5">
+                <div class="aspect-[4/3] overflow-hidden">
+                    <img src="https://picsum.photos/seed/kirpich-wall/600/450.jpg" class="w-full h-full object-cover hover:scale-105 transition-transform duration-500">
+                </div>
+                <div class="p-6">
+                    <div class="flex items-center justify-between mb-2">
+                        <h4 class="font-display text-lg font-bold uppercase">Кирпич</h4>
+                        <span class="bg-yellow-100 text-yellow-700 text-[10px] font-bold px-2 py-1 rounded-full uppercase">Классика</span>
+                    </div>
+                    <p class="text-black/60 text-sm mb-4">Надёжный, долговечный, но тяжёлый и дорогой. Нужен мощный фундамент.</p>
+                    <div class="space-y-2 text-xs">
+                        <div class="flex justify-between"><span class="text-black/50">Теплоизоляция</span><div class="flex gap-0.5">⭐⭐</div></div>
+                        <div class="flex justify-between"><span class="text-black/50">Цена</span><div class="flex gap-0.5">⭐⭐</div></div>
+                        <div class="flex justify-between"><span class="text-black/50">Прочность</span><div class="flex gap-0.5">⭐⭐⭐⭐⭐</div></div>
+                        <div class="flex justify-between"><span class="text-black/50">Скорость кладки</span><div class="flex gap-0.5">⭐⭐</div></div>
+                    </div>
+                </div>
+            </div>
+            <div class="material-card bg-white rounded-2xl overflow-hidden border border-black/5">
+                <div class="aspect-[4/3] overflow-hidden">
+                    <img src="https://picsum.photos/seed/karkas-dom/600/450.jpg" class="w-full h-full object-cover hover:scale-105 transition-transform duration-500">
+                </div>
+                <div class="p-6">
+                    <div class="flex items-center justify-between mb-2">
+                        <h4 class="font-display text-lg font-bold uppercase">Каркас (СИП)</h4>
+                        <span class="bg-blue-100 text-blue-700 text-[10px] font-bold px-2 py-1 rounded-full uppercase">Быстро</span>
+                    </div>
+                    <p class="text-black/60 text-sm mb-4">Очень быстрое строительство, супер-тёплый. Но боится грызунов и влаги.</p>
+                    <div class="space-y-2 text-xs">
+                        <div class="flex justify-between"><span class="text-black/50">Теплоизоляция</span><div class="flex gap-0.5">⭐⭐⭐⭐⭐</div></div>
+                        <div class="flex justify-between"><span class="text-black/50">Цена</span><div class="flex gap-0.5">⭐⭐⭐</div></div>
+                        <div class="flex justify-between"><span class="text-black/50">Прочность</span><div class="flex gap-0.5">⭐⭐⭐</div></div>
+                        <div class="flex justify-between"><span class="text-black/50">Скорость кладки</span><div class="flex gap-0.5">⭐⭐⭐⭐⭐</div></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="mat-foundation" class="hidden grid md:grid-cols-3 gap-6">
+            <div class="material-card bg-white rounded-2xl p-6 border border-black/5">
+                <span class="bg-green-100 text-green-700 text-[10px] font-bold px-2 py-1 rounded-full uppercase mb-3 inline-block">Для Хорезма</span>
+                <h4 class="font-display text-lg font-bold uppercase mb-2">Плитный (Монолит)</h4>
+                <p class="text-black/60 text-sm mb-4">Железобетонная плита под весь дом. Лучший выбор при высоких водах и слабом грунте.</p>
+                <ul class="text-xs text-black/60 space-y-1">
+                    <li>✅ Не проседает</li><li>✅ Защита от воды</li><li>❌ Дороже других</li><li>💰 ~$40-60/м²</li>
+                </ul>
+            </div>
+            <div class="material-card bg-white rounded-2xl p-6 border border-black/5">
+                <h4 class="font-display text-lg font-bold uppercase mb-2">Ленточный</h4>
+                <p class="text-black/60 text-sm mb-4">Бетонная лента по периметру стен. Подходит для плотного грунта.</p>
+                <ul class="text-xs text-black/60 space-y-1">
+                    <li>✅ Дешевле</li><li>✅ Проверенный</li><li>❌ Не для слабого грунта</li><li>💰 ~$25-40/м²</li>
+                </ul>
+            </div>
+            <div class="material-card bg-white rounded-2xl p-6 border border-black/5">
+                <h4 class="font-display text-lg font-bold uppercase mb-2">Свайный</h4>
+                <p class="text-black/60 text-sm mb-4">Сваи забиваются в грунт. Для болотистых мест и неровных участков.</p>
+                <ul class="text-xs text-black/60 space-y-1">
+                    <li>✅ Любой грунт</li><li>✅ Быстрый монтаж</li><li>❌ Нужен ростверк</li><li>💰 ~$30-50/м²</li>
+                </ul>
+            </div>
+        </div>
+
+        <div id="mat-roof" class="hidden grid md:grid-cols-3 gap-6">
+            <div class="material-card bg-white rounded-2xl p-6 border border-black/5">
+                <span class="bg-green-100 text-green-700 text-[10px] font-bold px-2 py-1 rounded-full uppercase mb-3 inline-block">Популярный</span>
+                <h4 class="font-display text-lg font-bold uppercase mb-2">Металлочерепица</h4>
+                <p class="text-black/60 text-sm">Лёгкая, долговечная, доступная. Для Узбекистана — оптимальный выбор.</p>
+            </div>
+            <div class="material-card bg-white rounded-2xl p-6 border border-black/5">
+                <h4 class="font-display text-lg font-bold uppercase mb-2">Мягкая кровля</h4>
+                <p class="text-black/60 text-sm">Тихая при дожде, красивая. Но нужна сплошная обрешётка — дороже.</p>
+            </div>
+            <div class="material-card bg-white rounded-2xl p-6 border border-black/5">
+                <h4 class="font-display text-lg font-bold uppercase mb-2">Плоская крыша</h4>
+                <p class="text-black/60 text-sm">Восточный стиль, можно сделать террасу. Нужна идеальная гидроизоляция!</p>
+            </div>
+        </div>
+
+        <div id="mat-insulation" class="hidden grid md:grid-cols-3 gap-6">
+            <div class="material-card bg-white rounded-2xl p-6 border border-black/5">
+                <span class="bg-green-100 text-green-700 text-[10px] font-bold px-2 py-1 rounded-full uppercase mb-3 inline-block">Лучший</span>
+                <h4 class="font-display text-lg font-bold uppercase mb-2">Минвата (Базальт)</h4>
+                <p class="text-black/60 text-sm">Не горит, дышит, отлично изолирует. Толщина 100мм для стен Хорезма.</p>
+            </div>
+            <div class="material-card bg-white rounded-2xl p-6 border border-black/5">
+                <h4 class="font-display text-lg font-bold uppercase mb-2">Пенопласт (EPS)</h4>
+                <p class="text-black/60 text-sm">Дешёвый, лёгкий. Но горючий и мыши могут грызть. Для наружного утепления — ОК.</p>
+            </div>
+            <div class="material-card bg-white rounded-2xl p-6 border border-black/5">
+                <h4 class="font-display text-lg font-bold uppercase mb-2">Экструзия (XPS)</h4>
+                <p class="text-black/60 text-sm">Водонепроницаемый, прочный. Идеален для фундамента и пола по грунту.</p>
+            </div>
+        </div>
+
+        <div id="mat-floor" class="hidden grid md:grid-cols-3 gap-6">
+            <div class="material-card bg-white rounded-2xl p-6 border border-black/5">
+                <span class="bg-green-100 text-green-700 text-[10px] font-bold px-2 py-1 rounded-full uppercase mb-3 inline-block">Для гостиной</span>
+                <h4 class="font-display text-lg font-bold uppercase mb-2">Ламинат</h4>
+                <p class="text-black/60 text-sm">Красиво, практично, доступно. Класс 33-34 для дома. Подложка 3мм обязательно.</p>
+            </div>
+            <div class="material-card bg-white rounded-2xl p-6 border border-black/5">
+                <h4 class="font-display text-lg font-bold uppercase mb-2">Керамическая плитка</h4>
+                <p class="text-black/60 text-sm">Для ванной, кухни, коридора. Холодная — делайте тёплый пол!</p>
+            </div>
+            <div class="material-card bg-white rounded-2xl p-6 border border-black/5">
+                <h4 class="font-display text-lg font-bold uppercase mb-2">Паркетная доска</h4>
+                <p class="text-black/60 text-sm">Премиум, натуральное дерево. Тёплая, красивая. Но нужна аккуратность.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ЦВЕТА -->
+<section id="colors" class="py-24 px-4 sm:px-8 bg-brand-black text-white">
+    <div class="max-w-6xl mx-auto">
+        <div class="text-center mb-16">
+            <span class="text-brand-red text-xs font-semibold tracking-widest uppercase">Дизайн</span>
+            <h2 class="font-display text-4xl sm:text-5xl font-bold tracking-tight uppercase mt-3">Цвета и атмосфера</h2>
+            <p class="text-white/50 mt-4 max-w-xl mx-auto">Подберите идеальную палитру для каждой комнаты</p>
+        </div>
+
+        <!-- Room selector -->
+        <div class="flex flex-wrap justify-center gap-2 mb-10">
+            <button class="room-tab active bg-brand-red text-white px-5 py-2.5 rounded-full text-xs font-semibold tracking-wider uppercase transition-all" onclick="showRoom('living')">Гостиная</button>
+            <button class="room-tab bg-white/10 text-white/60 px-5 py-2.5 rounded-full text-xs font-semibold tracking-wider uppercase transition-all hover:bg-white/20" onclick="showRoom('bedroom')">Спальня</button>
+            <button class="room-tab bg-white/10 text-white/60 px-5 py-2.5 rounded-full text-xs font-semibold tracking-wider uppercase transition-all hover:bg-white/20" onclick="showRoom('kitchen')">Кухня</button>
+            <button class="room-tab bg-white/10 text-white/60 px-5 py-2.5 rounded-full text-xs font-semibold tracking-wider uppercase transition-all hover:bg-white/20" onclick="showRoom('bathroom')">Ванная</button>
+        </div>
+
+        <!-- Color Palettes -->
+        <div id="room-living" class="room-content">
+            <div class="grid md:grid-cols-2 gap-8">
+                <div>
+                    <h3 class="font-display text-2xl font-bold uppercase mb-4">Гостиная — Сочетания</h3>
+                    <div class="space-y-4">
+                        <div class="combo-good rounded-2xl p-5 bg-white/5">
+                            <div class="flex gap-3 mb-3">
+                                <div class="w-12 h-12 rounded-xl" style="background:#F5F0E8"></div>
+                                <div class="w-12 h-12 rounded-xl" style="background:#8B7355"></div>
+                                <div class="w-12 h-12 rounded-xl" style="background:#2C3E50"></div>
+                                <div class="w-12 h-12 rounded-xl" style="background:#C0392B"></div>
+                            </div>
+                            <p class="text-sm font-semibold">Тёплый восточный 🏆</p>
+                            <p class="text-white/40 text-xs">Бежевый + коричневый + тёмно-синий + акцент красный</p>
+                        </div>
+                        <div class="combo-good rounded-2xl p-5 bg-white/5">
+                            <div class="flex gap-3 mb-3">
+                                <div class="w-12 h-12 rounded-xl" style="background:#FFFFFF"></div>
+                                <div class="w-12 h-12 rounded-xl" style="background:#E8DDD3"></div>
+                                <div class="w-12 h-12 rounded-xl" style="background:#5D4E37"></div>
+                                <div class="w-12 h-12 rounded-xl" style="background:#7FB069"></div>
+                            </div>
+                            <p class="text-sm font-semibold">Скандинавский уют</p>
+                            <p class="text-white/40 text-xs">Белый + тёплый серый + дерево + зелёный акцент</p>
+                        </div>
+                        <div class="combo-bad rounded-2xl p-5 bg-white/5">
+                            <div class="flex gap-3 mb-3">
+                                <div class="w-12 h-12 rounded-xl" style="background:#FF0000"></div>
+                                <div class="w-12 h-12 rounded-xl" style="background:#00FF00"></div>
+                                <div class="w-12 h-12 rounded-xl" style="background:#0000FF"></div>
+                            </div>
+                            <p class="text-sm font-semibold">❌ Не сочетается</p>
+                            <p class="text-white/40 text-xs">Красный + зелёный + синий — клоунская палитра</p>
+                        </div>
+                    </div>
+                </div>
+                <div>
+                    <h3 class="font-display text-2xl font-bold uppercase mb-4">Советы</h3>
+                    <div class="space-y-3">
+                        <div class="bg-white/5 rounded-xl p-4 text-sm text-white/70">
+                            <span class="text-brand-red font-bold">60-30-10:</span> 60% основной цвет (стены), 30% второй (мебель), 10% акцент (подушки, декор)
+                        </div>
+                        <div class="bg-white/5 rounded-xl p-4 text-sm text-white/70">
+                            <span class="text-brand-red font-bold">Свет:</span> В Хорезме много солнца — не используйте чисто-белый, берите тёплый бежевый, иначе глаза будут уставать
+                        </div>
+                        <div class="bg-white/5 rounded-xl p-4 text-sm text-white/70">
+                            <span class="text-brand-red font-bold">Потолок:</span> Всегда на 1-2 тона светлее стен — комната кажется выше
+                        </div>
+                        <div class="bg-white/5 rounded-xl p-4 text-sm text-white/70">
+                            <span class="text-brand-red font-bold">Пол:</span> Тёмный пол + светлые стены = классика, которая всегда работает
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="room-bedroom" class="room-content hidden">
+            <div class="grid md:grid-cols-2 gap-8">
+                <div class="space-y-4">
+                    <div class="combo-good rounded-2xl p-5 bg-white/5">
+                        <div class="flex gap-3 mb-3">
+                            <div class="w-12 h-12 rounded-xl" style="background:#2D3436"></div>
+                            <div class="w-12 h-12 rounded-xl" style="background:#636E72"></div>
+                            <div class="w-12 h-12 rounded-xl" style="background:#DFE6E9"></div>
+                            <div class="w-12 h-12 rounded-xl" style="background:#74B9FF"></div>
+                        </div>
+                        <p class="text-sm font-semibold">Спокойная ночь 🏆</p>
+                        <p class="text-white/40 text-xs">Тёмно-серый + серый + светло-серый + голубой акцент</p>
+                    </div>
+                    <div class="combo-good rounded-2xl p-5 bg-white/5">
+                        <div class="flex gap-3 mb-3">
+                            <div class="w-12 h-12 rounded-xl" style="background:#F8E8D4"></div>
+                            <div class="w-12 h-12 rounded-xl" style="background:#D4A574"></div>
+                            <div class="w-12 h-12 rounded-xl" style="background:#8B6F47"></div>
+                            <div class="w-12 h-12 rounded-xl" style="background:#E8C8A0"></div>
+                        </div>
+                        <p class="text-sm font-semibold">Тёплый песок</p>
+                        <p class="text-white/40 text-xs">Кремовый + песочный + коричневый + бежевый</p>
+                    </div>
+                    <div class="combo-bad rounded-2xl p-5 bg-white/5">
+                        <div class="flex gap-3 mb-3">
+                            <div class="w-12 h-12 rounded-xl" style="background:#FF6B6B"></div>
+                            <div class="w-12 h-12 rounded-xl" style="background:#FFE66D"></div>
+                        </div>
+                        <p class="text-sm font-semibold">❌ Не для спальни</p>
+                        <p class="text-white/40 text-xs">Яркий красный и жёлтый — мешают уснуть, повышают тревожность</p>
+                    </div>
+                </div>
+                <div class="space-y-3">
+                    <div class="bg-white/5 rounded-xl p-4 text-sm text-white/70">
+                        <span class="text-brand-red font-bold">Правило:</span> Спальня — только спокойные, приглушённые тона. Холодные оттенки помогают уснуть.
+                    </div>
+                    <div class="bg-white/5 rounded-xl p-4 text-sm text-white/70">
+                        <span class="text-brand-red font-bold">Текстиль:</span> Шторы блэкаут + плотный ковёр = уют и тишина
+                    </div>
+                    <div class="bg-white/5 rounded-xl p-4 text-sm text-white/70">
+                        <span class="text-brand-red font-bold">Свет:</span> Тёплый 2700K-3000K, бра вместо люстры, диммер обязателен
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="room-kitchen" class="room-content hidden">
+            <div class="grid md:grid-cols-2 gap-8">
+                <div class="space-y-4">
+                    <div class="combo-good rounded-2xl p-5 bg-white/5">
+                        <div class="flex gap-3 mb-3">
+                            <div class="w-12 h-12 rounded-xl" style="background:#FFFFFF"></div>
+                            <div class="w-12 h-12 rounded-xl" style="background:#2D3436"></div>
+                            <div class="w-12 h-12 rounded-xl" style="background:#5D4E37"></div>
+                            <div class="w-12 h-12 rounded-xl" style="background:#F39C12"></div>
+                        </div>
+                        <p class="text-sm font-semibold">Современная кухня 🏆</p>
+                        <p class="text-white/40 text-xs">Белый + чёрный + дерево + золотой акцент</p>
+                    </div>
+                    <div class="combo-good rounded-2xl p-5 bg-white/5">
+                        <div class="flex gap-3 mb-3">
+                            <div class="w-12 h-12 rounded-xl" style="background:#F5F0E8"></div>
+                            <div class="w-12 h-12 rounded-xl" style="background:#556B2F"></div>
+                            <div class="w-12 h-12 rounded-xl" style="background:#8B7355"></div>
+                        </div>
+                        <p class="text-sm font-semibold">Узбекская классика</p>
+                        <p class="text-white/40 text-xs">Бежевый + оливковый + терракота</p>
+                    </div>
+                </div>
+                <div class="space-y-3">
+                    <div class="bg-white/5 rounded-xl p-4 text-sm text-white/70">
+                        <span class="text-brand-red font-bold">Фартук:</span> Керамическая плитка или скинали — не экономьте, это лицо кухни
+                    </div>
+                    <div class="bg-white/5 rounded-xl p-4 text-sm text-white/70">
+                        <span class="text-brand-red font-bold">Столешница:</span> Кварцевый агломерат — не царапается, не боится воды
+                    </div>
+                    <div class="bg-white/5 rounded-xl p-4 text-sm text-white/70">
+                        <span class="text-brand-red font-bold">Свет:</span> Обязательно подсветка рабочей зоны! Светодиодная лента под шкафами
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="room-bathroom" class="room-content hidden">
+            <div class="grid md:grid-cols-2 gap-8">
+                <div class="space-y-4">
+                    <div class="combo-good rounded-2xl p-5 bg-white/5">
+                        <div class="flex gap-3 mb-3">
+                            <div class="w-12 h-12 rounded-xl" style="background:#ECF0F1"></div>
+                            <div class="w-12 h-12 rounded-xl" style="background:#BDC3C7"></div>
+                            <div class="w-12 h-12 rounded-xl" style="background:#2C3E50"></div>
+                            <div class="w-12 h-12 rounded-xl" style="background:#1ABC9C"></div>
+                        </div>
+                        <p class="text-sm font-semibold">Спа-стиль 🏆</p>
+                        <p class="text-white/40 text-xs">Светло-серый + серый + тёмно-синий + бирюзовый</p>
+                    </div>
+                </div>
+                <div class="space-y-3">
+                    <div class="bg-white/5 rounded-xl p-4 text-sm text-white/70">
+                        <span class="text-brand-red font-bold">Плитка:</span> Напольная — с шероховатостью, чтобы не скользить. Стены — можно глянцевые.
+                    </div>
+                    <div class="bg-white/5 rounded-xl p-4 text-sm text-white/70">
+                        <span class="text-brand-red font-bold">Вентиляция:</span> Обязательна вытяжка! Иначе плесень в Хорезме обеспечена.
+                    </div>
+                    <div class="bg-white/5 rounded-xl p-4 text-sm text-white/70">
+                        <span class="text-brand-red font-bold">Тёплый пол:</span> В ванной — обязателен. Полипропиленовые трубы или электромат.
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Interactive Color Picker -->
+        <div class="mt-16 bg-white/5 rounded-3xl p-8 border border-white/10">
+            <h3 class="font-display text-xl font-bold uppercase mb-6 text-center">Подберите палитру</h3>
+            <div class="flex flex-wrap justify-center gap-4 mb-6">
+                <div class="color-swatch w-16 h-16 rounded-2xl shadow-lg" style="background:#F5F0E8" onclick="addColor(this, '#F5F0E8')"></div>
+                <div class="color-swatch w-16 h-16 rounded-2xl shadow-lg" style="background:#8B7355" onclick="addColor(this, '#8B7355')"></div>
+                <div class="color-swatch w-16 h-16 rounded-2xl shadow-lg" style="background:#2C3E50" onclick="addColor(this, '#2C3E50')"></div>
+                <div class="color-swatch w-16 h-16 rounded-2xl shadow-lg" style="background:#C0392B" onclick="addColor(this, '#C0392B')"></div>
+                <div class="color-swatch w-16 h-16 rounded-2xl shadow-lg" style="background:#556B2F" onclick="addColor(this, '#556B2F')"></div>
+                <div class="color-swatch w-16 h-16 rounded-2xl shadow-lg" style="background:#1ABC9C" onclick="addColor(this, '#1ABC9C')"></div>
+                <div class="color-swatch w-16 h-16 rounded-2xl shadow-lg" style="background:#D4A574" onclick="addColor(this, '#D4A574')"></div>
+                <div class="color-swatch w-16 h-16 rounded-2xl shadow-lg" style="background:#3498DB" onclick="addColor(this, '#3498DB')"></div>
+                <div class="color-swatch w-16 h-16 rounded-2xl shadow-lg" style="background:#FFFFFF; border: 2px solid rgba(255,255,255,0.3)" onclick="addColor(this, '#FFFFFF')"></div>
+                <div class="color-swatch w-16 h-16 rounded-2xl shadow-lg" style="background:#2D3436" onclick="addColor(this, '#2D3436')"></div>
+            </div>
+            <div class="flex items-center justify-center gap-3 min-h-[80px]">
+                <span class="text-white/30 text-sm">Ваша палитра:</span>
+                <div id="selectedColors" class="flex gap-2 flex-wrap justify-center"></div>
+                <button onclick="clearColors()" class="text-white/30 hover:text-white text-xs underline ml-2">Сброс</button>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ЭТАЖИ -->
+<section id="floors" class="py-24 px-4 sm:px-8 bg-white">
+    <div class="max-w-6xl mx-auto">
+        <div class="text-center mb-16">
+            <span class="text-brand-red text-xs font-semibold tracking-widest uppercase">Планировка</span>
+            <h2 class="font-display text-4xl sm:text-5xl font-bold tracking-tight uppercase mt-3">Сколько этажей?</h2>
+            <p class="text-black/60 mt-4 max-w-xl mx-auto">Сравните варианты и выберите оптимальный для вашего участка</p>
+        </div>
+
+        <div class="grid md:grid-cols-3 gap-6">
+            <!-- 1 этаж -->
+            <div class="bg-brand-cream rounded-3xl p-8 border border-black/5 hover:border-brand-red/20 transition-all">
+                <div class="w-16 h-16 bg-brand-red/10 rounded-2xl flex items-center justify-center mb-6">
+                    <span class="font-display text-2xl font-bold text-brand-red">1</span>
+                </div>
+                <h3 class="font-display text-2xl font-bold uppercase tracking-tight mb-4">Один этаж</h3>
+                <div class="space-y-3 mb-6">
+                    <div class="flex items-start gap-2"><i data-lucide="check" class="w-4 h-4 text-green-500 mt-0.5 shrink-0"></i><span class="text-sm text-black/70">Дешевле фундамент и крыша</span></div>
+                    <div class="flex items-start gap-2"><i data-lucide="check" class="w-4 h-4 text-green-500 mt-0.5 shrink-0"></i><span class="text-sm text-black/70">Нет лестницы — безопасно для детей и стариков</span></div>
+                    <div class="flex items-start gap-2"><i data-lucide="check" class="w-4 h-4 text-green-500 mt-0.5 shrink-0"></i><span class="text-sm text-black/70">Легче ухаживать</span></div>
+                    <div class="flex items-start gap-2"><i data-lucide="x" class="w-4 h-4 text-red-500 mt-0.5 shrink-0"></i><span class="text-sm text-black/70">Нужен большой участок</span></div>
+                    <div class="flex items-start gap-2"><i data-lucide="x" class="w-4 h-4 text-red-500 mt-0.5 shrink-0"></i><span class="text-sm text-black/70">Меньше комнат при той же площади</span></div>
+                </div>
+                <div class="bg-white rounded-xl p-4">
+                    <p class="text-xs text-black/40 mb-1">Площадь</p>
+                    <p class="font-bold">120-180 м²</p>
+                    <p class="text-xs text-black/40 mt-2 mb-1">Цена (Хорезм)</p>
+                    <p class="font-bold text-brand-red">$25,000-40,000</p>
+                </div>
+            </div>
+
+            <!-- 2 этажа -->
+            <div class="bg-brand-red rounded-3xl p-8 text-white relative overflow-hidden">
+                <div class="absolute top-4 right-4 bg-white/20 rounded-full px-3 py-1">
+                    <span class="text-[10px] font-bold uppercase tracking-wider">Популярный</span>
+                </div>
+                <div class="w-16 h-16 bg-white/10 rounded-2xl flex items-center justify-center mb-6">
+                    <span class="font-display text-2xl font-bold">2</span>
+                </div>
+                <h3 class="font-display text-2xl font-bold uppercase tracking-tight mb-4">Два этажа</h3>
+                <div class="space-y-3 mb-6">
+                    <div class="flex items-start gap-2"><i data-lucide="check" class="w-4 h-4 text-white/70 mt-0.5 shrink-0"></i><span class="text-sm text-white/80">В 2 раза больше комнат на том же участке</span></div>
+                    <div class="flex items-start gap-2"><i data-lucide="check" class="w-4 h-4 text-white/70 mt-0.5 shrink-0"></i><span class="text-sm text-white/80">Зональность: внизу гостиная/кухня, вверху спальни</span></div>
+                    <div class="flex items-start gap-2"><i data-lucide="check" class="w-4 h-4 text-white/70 mt-0.5 shrink-0"></i><span class="text-sm text-white/80">Лучший вид из окон второго этажа</span></div>
+                    <div class="flex items-start gap-2"><i data-lucide="x" class="w-4 h-4 text-white/50 mt-0.5 shrink-0"></i><span class="text-sm text-white/60">Дороже за счёт перекрытия и лестницы</span></div>
+                    <div class="flex items-start gap-2"><i data-lucide="x" class="w-4 h-4 text-white/50 mt-0.5 shrink-0"></i><span class="text-sm text-white/60">Нужна лестница — занимает место</span></div>
+                </div>
+                <div class="bg-white/10 rounded-xl p-4">
+                    <p class="text-xs text-white/50 mb-1">Площадь</p>
+                    <p class="font-bold">180-300 м²</p>
+                    <p class="text-xs text-white/50 mt-2 mb-1">Цена (Хорезм)</p>
+                    <p class="font-bold">$45,000-75,000</p>
+                </div>
+            </div>
+
+            <!-- 3 этажа -->
+            <div class="bg-brand-cream rounded-3xl p-8 border border-black/5 hover:border-brand-red/20 transition-all">
+                <div class="w-16 h-16 bg-brand-red/10 rounded-2xl flex items-center justify-center mb-6">
+                    <span class="font-display text-2xl font-bold text-brand-red">3</span>
+                </div>
+                <h3 class="font-display text-2xl font-bold uppercase tracking-tight mb-4">Три этажа</h3>
+                <div class="space-y-3 mb-6">
+                    <div class="flex items-start gap-2"><i data-lucide="check" class="w-4 h-4 text-green-500 mt-0.5 shrink-0"></i><span class="text-sm text-black/70">Максимум площади на маленьком участке</span></div>
+                    <div class="flex items-start gap-2"><i data-lucide="check" class="w-4 h-4 text-green-500 mt-0.5 shrink-0"></i><span class="text-sm text-black/70">Терраса на крыше — вид на весь город</span></div>
+                    <div class="flex items-start gap-2"><i data-lucide="check" class="w-4 h-4 text-green-500 mt-0.5 shrink-0"></i><span class="text-sm text-black/70">Можно сдать этаж в аренду</span></div>
+                    <div class="flex items-start gap-2"><i data-lucide="x" class="w-4 h-4 text-red-500 mt-0.5 shrink-0"></i><span class="text-sm text-black/70">Нужен лифт или много лестниц</span></div>
+                    <div class="flex items-start gap-2"><i data-lucide="x" class="w-4 h-4 text-red-500 mt-0.5 shrink-0"></i><span class="text-sm text-black/70">Дороже конструктивно</span></div>
+                </div>
+                <div class="bg-white rounded-xl p-4">
+                    <p class="text-xs text-black/40 mb-1">Площадь</p>
+                    <p class="font-bold">250-400 м²</p>
+                    <p class="text-xs text-black/40 mt-2 mb-1">Цена (Хорезм)</p>
+                    <p class="font-bold text-brand-red">$70,000-120,000</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Распределение комнат -->
+        <div class="mt-12 bg-brand-cream rounded-3xl p-8 border border-black/5">
+            <h3 class="font-display text-xl font-bold uppercase tracking-tight mb-6 text-center">Что куда поставить — 2-этажный дом</h3>
+            <div class="grid md:grid-cols-2 gap-8">
+                <div>
+                    <h4 class="font-semibold text-brand-red mb-4 flex items-center gap-2">
+                        <span class="w-8 h-8 bg-brand-red text-white rounded-lg flex items-center justify-center text-xs font-bold">1</span>
+                        Первый этаж
+                    </h4>
+                    <div class="space-y-2">
+                        <div class="bg-white rounded-xl p-3 flex items-center gap-3">
+                            <i data-lucide="sofa" class="w-5 h-5 text-brand-red shrink-0"></i>
+                            <div><p class="text-sm font-semibold">Гостиная</p><p class="text-[10px] text-black/40">Главное помещение, большие окна на юг</p></div>
+                        </div>
+                        <div class="bg-white rounded-xl p-3 flex items-center gap-3">
+                            <i data-lucide="chef-hat" class="w-5 h-5 text-brand-red shrink-0"></i>
+                            <div><p class="text-sm font-semibold">Кухня-столовая</p><p class="text-[10px] text-black/40">Рядом с гостиной, выход на террасу</p></div>
+                        </div>
+                        <div class="bg-white rounded-xl p-3 flex items-center gap-3">
+                            <i data-lucide="door-open" class="w-5 h-5 text-brand-red shrink-0"></i>
+                            <div><p class="text-sm font-semibold">Прихожая + гардероб</p><p class="text-[10px] text-black/40">Сразу от входа, 4-6 м²</p></div>
+                        </div>
+                        <div class="bg-white rounded-xl p-3 flex items-center gap-3">
+                            <i data-lucide="bath" class="w-5 h-5 text-brand-red shrink-0"></i>
+                            <div><p class="text-sm font-semibold">Санузел (гостевой)</p><p class="text-[10px] text-black/40">Рядом с прихожей, только унитаз + раковина</p></div>
+                        </div>
+                        <div class="bg-white rounded-xl p-3 flex items-center gap-3">
+                            <i data-lucide="car" class="w-5 h-5 text-brand-red shrink-0"></i>
+                            <div><p class="text-sm font-semibold">Гараж / Котельная</p><p class="text-[10px] text-black/40">С северной стороны, котёл + насос</p></div>
+                        </div>
+                    </div>
+                </div>
+                <div>
+                    <h4 class="font-semibold text-brand-red mb-4 flex items-center gap-2">
+                        <span class="w-8 h-8 bg-brand-red text-white rounded-lg flex items-center justify-center text-xs font-bold">2</span>
+                        Второй этаж
+                    </h4>
+                    <div class="space-y-2">
+                        <div class="bg-white rounded-xl p-3 flex items-center gap-3">
+                            <i data-lucide="bed-double" class="w-5 h-5 text-brand-red shrink-0"></i>
+                            <div><p class="text-sm font-semibold">Мастер-спальня</p><p class="text-[10px] text-black/40">С гардеробной и своей ванной, окна на восток</p></div>
+                        </div>
+                        <div class="bg-white rounded-xl p-3 flex items-center gap-3">
+                            <i data-lucide="bed-single" class="w-5 h-5 text-brand-red shrink-0"></i>
+                            <div><p class="text-sm font-semibold">Детские (2 шт)</p><p class="text-[10px] text-black/40">По 12-16 м², окна на восток/юг</p></div>
+                        </div>
+                        <div class="bg-white rounded-xl p-3 flex items-center gap-3">
+                            <i data-lucide="bath" class="w-5 h-5 text-brand-red shrink-0"></i>
+                            <div><p class="text-sm font-semibold">Ванная комната</p><p class="text-[10px] text-black/40">Ванна + душ + унитаз + биде</p></div>
+                        </div>
+                        <div class="bg-white rounded-xl p-3 flex items-center gap-3">
+                            <i data-lucide="shirt" class="w-5 h-5 text-brand-red shrink-0"></i>
+                            <div><p class="text-sm font-semibold">Постирочная</p><p class="text-[10px] text-black/40">Стиралка + сушилка + гладильная</p></div>
+                        </div>
+                        <div class="bg-white rounded-xl p-3 flex items-center gap-3">
+                            <i data-lucide="lamp-desk" class="w-5 h-5 text-brand-red shrink-0"></i>
+                            <div><p class="text-sm font-semibold">Кабинет / Балкон</p><p class="text-[10px] text-black/40">Тихая зона, можно совместить с лоджией</p></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ЛОКАЦИЯ -->
+<section id="location" class="py-24 px-4 sm:px-8 bg-brand-cream">
+    <div class="max-w-6xl mx-auto">
+        <div class="text-center mb-16">
+            <span class="text-brand-red text-xs font-semibold tracking-widest uppercase">География</span>
+            <h2 class="font-display text-4xl sm:text-5xl font-bold tracking-tight uppercase mt-3">Где строить?</h2>
+            <p class="text-black/60 mt-4 max-w-xl mx-auto">Особенности строительства в разных регионах Узбекистана</p>
+        </div>
+
+        <div class="grid md:grid-cols-2 gap-6 mb-8">
+            <!-- Хорезм -->
+            <div class="bg-white rounded-3xl p-8 border-2 border-brand-red/20 relative overflow-hidden">
+                <div class="absolute top-4 right-4 bg-brand-red text-white text-[10px] font-bold px-3 py-1 rounded-full uppercase">Вы здесь</div>
+                <h3 class="font-display text-2xl font-bold uppercase tracking-tight mb-4">Хорезмская обл.</h3>
+                <div class="space-y-3 text-sm text-black/70">
+                    <div class="flex items-start gap-2">
+                        <i data-lucide="droplets" class="w-5 h-5 text-blue-500 shrink-0 mt-0.5"></i>
+                        <div><strong>Грунтовые воды:</strong> Очень высоко (0.5-2м). Обязателен плитный фундамент или сваи. Дренаж!</div>
+                    </div>
+                    <div class="flex items-start gap-2">
+                        <i data-lucide="thermometer" class="w-5 h-5 text-orange-500 shrink-0 mt-0.5"></i>
+                        <div><strong>Климат:</strong> Жаркое лето (+45°), холодная зима (-20°). Утепление 100мм минимум!</div>
+                    </div>
+                    <div class="flex items-start gap-2">
+                        <i data-lucide="wind" class="w-5 h-5 text-gray-500 shrink-0 mt-0.5"></i>
+                        <div><strong>Ветер:</strong> Суховеи с севера. Окна на юг, защита с севера.</div>
+                    </div>
+                    <div class="flex items-start gap-2">
+                        <i data-lucide="landmark" class="w-5 h-5 text-amber-600 shrink-0 mt-0.5"></i>
+                        <div><strong>Грунт:</strong> Лёсс, суглинок. Просадочный! Увлажнение = проседание дома.</div>
+                    </div>
+                    <div class="flex items-start gap-2">
+                        <i data-lucide="lightbulb" class="w-5 h-5 text-yellow-500 shrink-0 mt-0.5"></i>
+                        <div><strong>Совет:</strong> Не стройте на глине без подготовки. Отмостка шириной 1.5м — обязательно!</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Other regions -->
+            <div class="space-y-4">
+                <div class="bg-white rounded-2xl p-6 border border-black/5 hover:border-brand-red/20 transition-all cursor-pointer">
+                    <h4 class="font-display text-lg font-bold uppercase tracking-tight mb-2">Ташкент</h4>
+                    <p class="text-sm text-black/60">Сейсмоопасная зона! Каркас + монолит. Грунт каменистый — хороший фундамент. Цены +30-50% к Хорезму.</p>
+                </div>
+                <div class="bg-white rounded-2xl p-6 border border-black/5 hover:border-brand-red/20 transition-all cursor-pointer">
+                    <h4 class="font-display text-lg font-bold uppercase tracking-tight mb-2">Самарканд</h4>
+                    <p class="text-sm text-black/60">Умеренный климат, твёрдый грунт. Ленточный фундамент ОК. Лёгкие стены + утепление 80мм.</p>
+                </div>
+                <div class="bg-white rounded-2xl p-6 border border-black/5 hover:border-brand-red/20 transition-all cursor-pointer">
+                    <h4 class="font-display text-lg font-bold uppercase tracking-tight mb-2">Бухара</h4>
+                    <p class="text-sm text-black/60">Жарко, сухо. Саманный стиль популярен. Толстые стены = естественная терморегуляция.</p>
+                </div>
+                <div class="bg-white rounded-2xl p-6 border border-black/5 hover:border-brand-red/20 transition-all cursor-pointer">
+                    <h4 class="font-display text-lg font-bold uppercase tracking-tight mb-2">Фергана</h4>
+                    <p class="text-sm text-black/60">Влажный климат, зелёная зона. Защита от влаги приоритет. Вентиляция обязательна.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Orientation tips -->
+        <div class="bg-white rounded-3xl p-8 border border-black/5">
+            <h3 class="font-display text-xl font-bold uppercase tracking-tight mb-6 text-center">Ориентация дома по сторонам света</h3>
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                <div class="text-center p-4 bg-red-50 rounded-2xl">
+                    <div class="text-3xl mb-2">☀️</div>
+                    <h4 class="font-bold text-sm">ЮГ</h4>
+                    <p class="text-[11px] text-black/50 mt-1">Гостиная, столовая. Много света и тепла зимой.</p>
+                </div>
+                <div class="text-center p-4 bg-blue-50 rounded-2xl">
+                    <div class="text-3xl mb-2">🌅</div>
+                    <h4 class="font-bold text-sm">ВОСТОК</h4>
+                    <p class="text-[11px] text-black/50 mt-1">Спальни. Утреннее солнце, прохлада вечером.</p>
+                </div>
+                <div class="text-center p-4 bg-gray-50 rounded-2xl">
+                    <div class="text-3xl mb-2">🏔️</div>
+                    <h4 class="font-bold text-sm">СЕВЕР</h4>
+                    <p class="text-[11px] text-black/50 mt-1">Гараж, кладовая, котельная. Меньше окон.</p>
+                </div>
+                <div class="text-center p-4 bg-orange-50 rounded-2xl">
+                    <div class="text-3xl mb-2">🌇</div>
+                    <h4 class="font-bold text-sm">ЗАПАД</h4>
+                    <p class="text-[11px] text-black/50 mt-1">Кухня, ванная. Жарко летом — делайте террасу с тентом.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- МАСТЕРА -->
+<section id="masters" class="py-24 px-4 sm:px-8 bg-white">
+    <div class="max-w-6xl mx-auto">
+        <div class="text-center mb-16">
+            <span class="text-brand-red text-xs font-semibold tracking-widest uppercase">Специалисты</span>
+            <h2 class="font-display text-4xl sm:text-5xl font-bold tracking-tight uppercase mt-3">Найти мастера</h2>
+            <p class="text-black/60 mt-4 max-w-xl mx-auto">Лучшие специалисты вашего города — с рейтингом и отзывами</p>
+        </div>
+
+        <!-- Filters -->
+        <div class="flex flex-wrap justify-center gap-2 mb-10">
+            <select id="cityFilter" onchange="filterMasters()" class="px-4 py-2.5 rounded-full text-xs font-semibold tracking-wider uppercase border border-black/10 bg-white focus:outline-none focus:ring-2 focus:ring-brand-red/20">
+                <option value="all">Все города</option>
+                <option value="urganch">Ургенч</option>
+                <option value="yangiaryk">Янгиарык</option>
+                <option value="khiva">Хива</option>
+                <option value="tashkent">Ташкент</option>
+                <option value="samarkand">Самарканд</option>
+            </select>
+            <select id="specFilter" onchange="filterMasters()" class="px-4 py-2.5 rounded-full text-xs font-semibold tracking-wider uppercase border border-black/10 bg-white focus:outline-none focus:ring-2 focus:ring-brand-red/20">
+                <option value="all">Все специальности</option>
+                <option value="fundament">Фундамент</option>
+                <option value="kladka">Кладка</option>
+                <option value="elektrik">Электрика</option>
+                <option value="santehnik">Сантехника</option>
+                <option value="otdelka">Отделка</option>
+                <option value="krovlya">Кровля</option>
+            </select>
+        </div>
+
+        <!-- Masters Grid -->
+        <div id="mastersGrid" class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+        </div>
+
+        <!-- Add Master Form -->
+        <div class="mt-12 bg-brand-cream rounded-3xl p-8 border border-black/5">
+            <h3 class="font-display text-xl font-bold uppercase tracking-tight mb-6 text-center">Вы мастер? Добавьте себя!</h3>
+            <div class="grid md:grid-cols-2 gap-4 max-w-2xl mx-auto">
+                <input id="masterName" type="text" placeholder="Имя" class="px-4 py-3 rounded-xl border border-black/10 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-brand-red/20">
+                <input id="masterPhone" type="tel" placeholder="+998 XX XXX XX XX" class="px-4 py-3 rounded-xl border border-black/10 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-brand-red/20">
+                <select id="masterCity" class="px-4 py-3 rounded-xl border border-black/10 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-brand-red/20">
+                    <option value="urganch">Ургенч</option>
+                    <option value="yangiaryk">Янгиарык</option>
+                    <option value="khiva">Хива</option>
+                    <option value="tashkent">Ташкент</option>
+                    <option value="samarkand">Самарканд</option>
+                </select>
+                <select id="masterSpec" class="px-4 py-3 rounded-xl border border-black/10 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-brand-red/20">
+                    <option value="fundament">Фундамент</option>
+                    <option value="kladka">Кладка</option>
+                    <option value="elektrik">Электрика</option>
+                    <option value="santehnik">Сантехника</option>
+                    <option value="otdelka">Отделка</option>
+                    <option value="krovlya">Кровля</option>
+                </select>
+                <button onclick="addMaster()" class="md:col-span-2 bg-brand-red hover:bg-red-700 text-white px-8 py-4 rounded-xl text-sm font-semibold tracking-wider uppercase transition-colors">
+                    Добавить мастера
+                </button>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ЧЕКЛИСТ СТРОЙКИ -->
+<section class="py-24 px-4 sm:px-8 bg-brand-black text-white">
+    <div class="max-w-4xl mx-auto">
+        <div class="text-center mb-16">
+            <span class="text-brand-red text-xs font-semibold tracking-widest uppercase">Скачай и отмечай</span>
+            <h2 class="font-display text-4xl sm:text-5xl font-bold tracking-tight uppercase mt-3">Чеклист стройки</h2>
+            <p class="text-white/50 mt-4 max-w-xl mx-auto">Ничего не забудь — каждый пункт важен</p>
+        </div>
+
+        <div class="grid md:grid-cols-2 gap-6">
+            <div class="bg-white/5 rounded-2xl p-6 border border-white/10">
+                <h4 class="font-display text-lg font-bold uppercase mb-4 text-brand-red">До стройки</h4>
+                <div class="space-y-3">
+                    <label class="check-item flex items-center gap-3 cursor-pointer"><input type="checkbox" class="w-4 h-4 rounded accent-brand-red"><span class="text-sm text-white/70">Купить участок</span></label>
+                    <label class="check-item flex items-center gap-3 cursor-pointer"><input type="checkbox" class="w-4 h-4 rounded accent-brand-red"><span class="text-sm text-white/70">Проверить документы (кадастр)</span></label>
+                    <label class="check-item flex items-center gap-3 cursor-pointer"><input type="checkbox" class="w-4 h-4 rounded accent-brand-red"><span class="text-sm text-white/70">Геология участка</span></label>
+                    <label class="check-item flex items-center gap-3 cursor-pointer"><input type="checkbox" class="w-4 h-4 rounded accent-brand-red"><span class="text-sm text-white/70">Архитектурный проект</span></label>
+                    <label class="check-item flex items-center gap-3 cursor-pointer"><input type="checkbox" class="w-4 h-4 rounded accent-brand-red"><span class="text-sm text-white/70">Разрешение в хокимияте</span></label>
+                    <label class="check-item flex items-center gap-3 cursor-pointer"><input type="checkbox" class="w-4 h-4 rounded accent-brand-red"><span class="text-sm text-white/70">Смета и бюджет</span></label>
+                </div>
+            </div>
+            <div class="bg-white/5 rounded-2xl p-6 border border-white/10">
+                <h4 class="font-display text-lg font-bold uppercase mb-4 text-brand-red">Фундамент</h4>
+                <div class="space-y-3">
+                    <label class="check-item flex items-center gap-3 cursor-pointer"><input type="checkbox" class="w-4 h-4 rounded accent-brand-red"><span class="text-sm text-white/70">Разметка на участке</span></label>
+                    <label class="check-item flex items-center gap-3 cursor-pointer"><input type="checkbox" class="w-4 h-4 rounded accent-brand-red"><span class="text-sm text-white/70">Земляные работы (котлован)</span></label>
+                    <label class="check-item flex items-center gap-3 cursor-pointer"><input type="checkbox" class="w-4 h-4 rounded accent-brand-red"><span class="text-sm text-white/70">Песчаная подушка</span></label>
+                    <label class="check-item flex items-center gap-3 cursor-pointer"><input type="checkbox" class="w-4 h-4 rounded accent-brand-red"><span class="text-sm text-white/70">Армирование</span></label>
+                    <label class="check-item flex items-center gap-3 cursor-pointer"><input type="checkbox" class="w-4 h-4 rounded accent-brand-red"><span class="text-sm text-white/70">Заливка бетона</span></label>
+                    <label class="check-item flex items-center gap-3 cursor-pointer"><input type="checkbox" class="w-4 h-4 rounded accent-brand-red"><span class="text-sm text-white/70">Гидроизоляция</span></label>
+                </div>
+            </div>
+            <div class="bg-white/5 rounded-2xl p-6 border border-white/10">
+                <h4 class="font-display text-lg font-bold uppercase mb-4 text-brand-red">Инженерия</h4>
+                <div class="space-y-3">
+                    <label class="check-item flex items-center gap-3 cursor-pointer"><input type="checkbox" class="w-4 h-4 rounded accent-brand-red"><span class="text-sm text-white/70">Электрика (кабели)</span></label>
+                    <label class="check-item flex items-center gap-3 cursor-pointer"><input type="checkbox" class="w-4 h-4 rounded accent-brand-red"><span class="text-sm text-white/70">Водопровод</span></label>
+                    <label class="check-item flex items-center gap-3 cursor-pointer"><input type="checkbox" class="w-4 h-4 rounded accent-brand-red"><span class="text-sm text-white/70">Канализация</span></label>
+                    <label class="check-item flex items-center gap-3 cursor-pointer"><input type="checkbox" class="w-4 h-4 rounded accent-brand-red"><span class="text-sm text-white/70">Отопление (котел + радиаторы)</span></label>
+                    <label class="check-item flex items-center gap-3 cursor-pointer"><input type="checkbox" class="w-4 h-4 rounded accent-brand-red"><span class="text-sm text-white/70">Тёплый пол</span></label>
+                    <label class="check-item flex items-center gap-3 cursor-pointer"><input type="checkbox" class="w-4 h-4 rounded accent-brand-red"><span class="text-sm text-white/70">Вентиляция</span></label>
+                </div>
+            </div>
+            <div class="bg-white/5 rounded-2xl p-6 border border-white/10">
+                <h4 class="font-display text-lg font-bold uppercase mb-4 text-brand-red">Отделка</h4>
+                <div class="space-y-3">
+                    <label class="check-item flex items-center gap-3 cursor-pointer"><input type="checkbox" class="w-4 h-4 rounded accent-brand-red"><span class="text-sm text-white/70">Штукатурка стен</span></label>
+                    <label class="check-item flex items-center gap-3 cursor-pointer"><input type="checkbox" class="w-4 h-4 rounded accent-brand-red"><span class="text-sm text-white/70">Стяжка пола</span></label>
+                    <label class="check-item flex items-center gap-3 cursor-pointer"><input type="checkbox" class="w-4 h-4 rounded accent-brand-red"><span class="text-sm text-white/70">Плитка (ванная + кухня)</span></label>
+                    <label class="check-item flex items-center gap-3 cursor-pointer"><input type="checkbox" class="w-4 h-4 rounded accent-brand-red"><span class="text-sm text-white/70">Покраска / обои</span></label>
+                    <label class="check-item flex items-center gap-3 cursor-pointer"><input type="checkbox" class="w-4 h-4 rounded accent-brand-red"><span class="text-sm text-white/70">Ламинат / паркет</span></label>
+                    <label class="check-item flex items-center gap-3 cursor-pointer"><input type="checkbox" class="w-4 h-4 rounded accent-brand-red"><span class="text-sm text-white/70">Потолки (натяжные)</span></label>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- CTA -->
+<section class="py-24 px-4 sm:px-8 bg-brand-red text-white">
+    <div class="max-w-4xl mx-auto text-center">
+        <h2 class="font-display text-4xl sm:text-5xl font-bold tracking-tight uppercase mb-6">Готовы строить?</h2>
+        <p class="text-white/80 text-lg mb-10 max-w-xl mx-auto">Скачайте полный гайд, сохраните чеклист и найдите мастеров прямо сейчас</p>
+        <div class="flex flex-col sm:flex-row gap-4 justify-center">
+            <button onclick="showToast('📝 Полный гайд скоро будет доступен для скачивания!')" class="bg-white text-brand-red hover:bg-white/90 px-8 py-4 rounded-xl text-sm font-semibold tracking-wider uppercase transition-colors shadow-xl">
+                Скачать гайд PDF
+            </button>
+            <a href="#masters" class="bg-black/20 hover:bg-black/30 text-white px-8 py-4 rounded-xl text-sm font-semibold tracking-wider uppercase transition-colors border border-white/20">
+                Найти мастера
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="bg-brand-black text-white py-16 px-4 sm:px-8">
+    <div class="max-w-6xl mx-auto">
+        <div class="grid md:grid-cols-4 gap-10 mb-12">
+            <div>
+                <div class="flex items-center gap-2 mb-4">
+                    <div class="w-8 h-8 bg-brand-red rounded-lg flex items-center justify-center">
+                        <i data-lucide="home" class="w-4 h-4 text-white"></i>
+                    </div>
+                    <span class="font-display text-xl font-bold tracking-tight uppercase">UyQur</span>
+                </div>
+                <p class="text-white/40 text-sm leading-relaxed">Строй дом мечты с умом. Полный гайд по строительству в Узбекистане.</p>
+            </div>
+            <div>
+                <h4 class="font-semibold text-sm mb-4 uppercase tracking-wider">Разделы</h4>
+                <div class="space-y-2">
+                    <a href="#start" class="block text-white/40 hover:text-white text-sm transition-colors">С чего начать</a>
+                    <a href="#phases" class="block text-white/40 hover:text-white text-sm transition-colors">Фазы</a>
+                    <a href="#materials" class="block text-white/40 hover:text-white text-sm transition-colors">Материалы</a>
+                    <a href="#colors" class="block text-white/40 hover:text-white text-sm transition-colors">Цвета</a>
+                </div>
+            </div>
+            <div>
+                <h4 class="font-semibold text-sm mb-4 uppercase tracking-wider">Ещё</h4>
+                <div class="space-y-2">
+                    <a href="#floors" class="block text-white/40 hover:text-white text-sm transition-colors">Этажи</a>
+                    <a href="#location" class="block text-white/40 hover:text-white text-sm transition-colors">Локация</a>
+                    <a href="#masters" class="block text-white/40 hover:text-white text-sm transition-colors">Мастера</a>
+                    <a href="#" class="block text-white/40 hover:text-white text-sm transition-colors">Блог</a>
+                </div>
+            </div>
+            <div>
+                <h4 class="font-semibold text-sm mb-4 uppercase tracking-wider">Контакты</h4>
+                <div class="space-y-2">
+                    <p class="text-white/40 text-sm">Хорезм, Янгиарык</p>
+                    <p class="text-white/40 text-sm">+998 XX XXX XX XX</p>
+                    <p class="text-white/40 text-sm">info@uyqur.uz</p>
+                </div>
+                <div class="flex gap-3 mt-4">
+                    <a href="#" class="w-10 h-10 bg-white/10 rounded-xl flex items-center justify-center hover:bg-brand-red transition-colors">
+                        <i data-lucide="send" class="w-4 h-4"></i>
+                    </a>
+                    <a href="#" class="w-10 h-10 bg-white/10 rounded-xl flex items-center justify-center hover:bg-brand-red transition-colors">
+                        <i data-lucide="phone" class="w-4 h-4"></i>
+                    </a>
+                    <a href="#" class="w-10 h-10 bg-white/10 rounded-xl flex items-center justify-center hover:bg-brand-red transition-colors">
+                        <i data-lucide="instagram" class="w-4 h-4"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+        <div class="border-t border-white/10 pt-8 text-center">
+            <p class="text-white/30 text-xs">© 2025 UyQur. Все права защищены. Сделано с ❤️ в Узбекистане</p>
+        </div>
+    </div>
+</footer>
+
+<script>
+// Initialize Lucide icons
+lucide.createIcons({ attrs: { strokeWidth: 1.5 } });
+
+// Mobile menu
+document.getElementById('mobileMenuBtn').addEventListener('click', () => {
+    document.getElementById('mobileMenu').classList.toggle('hidden');
+});
+
+// Close mobile menu on link click
+document.querySelectorAll('#mobileMenu a').forEach(link => {
+    link.addEventListener('click', () => {
+        document.getElementById('mobileMenu').classList.add('hidden');
+    });
+});
+
+// Toast notification
+function showToast(message) {
+    const toast = document.getElementById('toast');
+    toast.textContent = message;
+    toast.classList.add('show');
+    setTimeout(() => toast.classList.remove('show'), 3000);
+}
+
+// Show Plan
+function showPlan(type) {
+    document.getElementById('plan-fromzero').classList.add('hidden');
+    document.getElementById('plan-fromwalls').classList.add('hidden');
+    document.getElementById('plan-' + type).classList.remove('hidden');
+    document.getElementById('plan-' + type).scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+// Progress bar
+function updateProgress() {
+    const checkboxes = document.querySelectorAll('.phase-line input[type="checkbox"]');
+    const checked = document.querySelectorAll('.phase-line input[type="checkbox"]:checked');
+    const percent = Math.round((checked.length / checkboxes.length) * 100);
+    document.getElementById('progressBar').style.width = percent + '%';
+    document.getElementById('progressPercent').textContent = percent + '%';
+}
+
+// Materials tabs
+function showMaterials(type) {
+    const tabs = ['walls', 'foundation', 'roof', 'insulation', 'floor'];
+    tabs.forEach(t => {
+        const el = document.getElementById('mat-' + t);
+        if (el) el.classList.add('hidden');
+    });
+    document.getElementById('mat-' + type).classList.remove('hidden');
+
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.remove('active');
+        btn.classList.add('bg-white');
+    });
+    event.target.classList.add('active');
+    event.target.classList.remove('bg-white');
+}
+
+// Room tabs
+function showRoom(type) {
+    document.querySelectorAll('.room-content').forEach(el => el.classList.add('hidden'));
+    document.getElementById('room-' + type).classList.remove('hidden');
+
+    document.querySelectorAll('.room-tab').forEach(btn => {
+        btn.classList.remove('active', 'bg-brand-red', 'text-white');
+        btn.classList.add('bg-white/10', 'text-white/60');
+    });
+    event.target.classList.add('active', 'bg-brand-red', 'text-white');
+    event.target.classList.remove('bg-white/10', 'text-white/60');
+}
+
+// Color picker
+let selectedColors = [];
+function addColor(el, color) {
+    if (selectedColors.includes(color)) return;
+    if (selectedColors.length >= 5) {
+        showToast('Максимум 5 цветов! Нажмите "Сброс" чтобы начать заново');
+        return;
+    }
+    selectedColors.push(color);
+    renderColors();
+}
+
+function clearColors() {
+    selectedColors = [];
+    renderColors();
+}
+
+function renderColors() {
+    const container = document.getElementById('selectedColors');
+    container.innerHTML = '';
+    selectedColors.forEach(color => {
+        const div = document.createElement('div');
+        div.className = 'w-12 h-12 rounded-xl shadow-lg';
+        div.style.background = color;
+        if (color === '#FFFFFF' || color === '#F5F0E8') {
+            div.style.border = '2px solid rgba(255,255,255,0.3)';
+        }
+        container.appendChild(div);
+    });
+}
+
+// Masters data
+let masters = [
+    { name: 'Абдуллаев Рустам', city: 'urganch', spec: 'fundament', rating: 4.9, reviews: 47, phone: '+998 90 123 45 67', experience: '12 лет', avatar: 'builder1' },
+    { name: 'Каримов Бекзод', city: 'yangiaryk', spec: 'kladka', rating: 4.8, reviews: 35, phone: '+998 91 234 56 78', experience: '15 лет', avatar: 'builder2' },
+    { name: 'Тошматов Ислом', city: 'yangiaryk', spec: 'elektrik', rating: 4.7, reviews: 28, phone: '+998 93 345 67 89', experience: '8 лет', avatar: 'electrician1' },
+    { name: 'Худойбердиев Сардор', city: 'urganch', spec: 'santehnik', rating: 4.6, reviews: 22, phone: '+998 94 456 78 90', experience: '10 лет', avatar: 'plumber1' },
+    { name: 'Рахманов Жасур', city: 'khiva', spec: 'otdelka', rating: 5.0, reviews: 63, phone: '+998 95 567 89 01', experience: '20 лет', avatar: 'finisher1' },
+    { name: 'Муродов Фарход', city: 'tashkent', spec: 'krovlya', rating: 4.8, reviews: 41, phone: '+998 97 678 90 12', experience: '14 лет', avatar: 'roofer1' },
+    { name: 'Норматов Дилшод', city: 'yangiaryk', spec: 'otdelka', rating: 4.9, reviews: 55, phone: '+998 90 789 01 23', experience: '18 лет', avatar: 'finisher2' },
+    { name: 'Саидов Улугбек', city: 'samarkand', spec: 'fundament', rating: 4.5, reviews: 19, phone: '+998 91 890 12 34', experience: '9 лет', avatar: 'builder3' },
+    { name: 'Юсупов Мирза', city: 'urganch', spec: 'kladka', rating: 4.7, reviews: 31, phone: '+998 93 901 23 45', experience: '11 лет', avatar: 'builder4' },
+];
+
+const cityNames = {
+    all: 'Все города', urganch: 'Ургенч', yangiaryk: 'Янгиарык',
+    khiva: 'Хива', tashkent: 'Ташкент', samarkand: 'Самарканд'
+};
+const specNames = {
+    all: 'Все', fundament: 'Фундамент', kladka: 'Кладка',
+    elektrik: 'Электрика', santehnik: 'Сантехника', otdelka: 'Отделка', krovlya: 'Кровля'
+};
+
+function renderMasters(list) {
+    const grid = document.getElementById('mastersGrid');
+    grid.innerHTML = '';
+    if (list.length === 0) {
+        grid.innerHTML = '<div class="col-span-full text-center text-black/40 py-12">Мастера не найдены. Попробуйте другие фильтры.</div>';
+        return;
+    }
+    list.forEach((m, idx) => {
+        const stars = '★'.repeat(Math.floor(m.rating)) + (m.rating % 1 >= 0.5 ? '½' : '');
+        grid.innerHTML += `
+            <div class="master-card bg-brand-cream rounded-2xl p-6 border border-black/5">
+                <div class="flex items-start gap-4 mb-4">
+                    <img src="https://picsum.photos/seed/${m.avatar}/100/100.jpg" class="w-14 h-14 rounded-2xl object-cover shrink-0">
+                    <div>
+                        <h4 class="font-semibold text-sm">${m.name}</h4>
+                        <p class="text-[11px] text-black/40">${cityNames[m.city]} • ${m.experience}</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2 mb-3">
+                    <span class="bg-brand-red text-white text-[10px] font-bold px-2 py-1 rounded-lg">${specNames[m.spec]}</span>
+                    <span class="text-sm text-amber-500">${stars}</span>
+                    <span class="text-xs text-black/40">${m.rating} (${m.reviews})</span>
+                </div>
+                <div class="flex gap-2">
+                    <a href="tel:${m.phone.replace(/\s/g,'')}" class="flex-1 bg-brand-red hover:bg-red-700 text-white text-center py-2.5 rounded-xl text-xs font-semibold tracking-wider uppercase transition-colors flex items-center justify-center gap-1">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"></path></svg>
+                        Позвонить
+                    </a>
+                    <button onclick="showToast('💬 Функция чата скоро будет доступна!')" class="bg-white hover:bg-gray-50 text-brand-black px-4 py-2.5 rounded-xl text-xs font-semibold tracking-wider uppercase transition-colors border border-black/10">
+                        Чат
+                    </button>
+                </div>
+            </div>
+        `;
+    });
+}
+
+function filterMasters() {
+    const city = document.getElementById('cityFilter').value;
+    const spec = document.getElementById('specFilter').value;
+    let filtered = masters;
+    if (city !== 'all') filtered = filtered.filter(m => m.city === city);
+    if (spec !== 'all') filtered = filtered.filter(m => m.spec === spec);
+    renderMasters(filtered);
+}
+
+function addMaster() {
+    const name = document.getElementById('masterName').value.trim();
+    const phone = document.getElementById('masterPhone').value.trim();
+    const city = document.getElementById('masterCity').value;
+    const spec = document.getElementById('masterSpec').value;
+
+    if (!name || !phone) {
+        showToast('❌ Заполните имя и телефон!');
+        return;
+    }
+
+    masters.push({
+        name, city, spec, phone,
+        rating: 5.0, reviews: 0,
+        experience: 'Новый мастер',
+        avatar: 'new-master-' + Date.now()
+    });
+
+    document.getElementById('masterName').value = '';
+    document.getElementById('masterPhone').value = '';
+    filterMasters();
+    showToast('✅ Мастер ' + name + ' добавлен!');
+}
+
+// Initial render
+renderMasters(masters);
+</script>
+</body>
+</html>
